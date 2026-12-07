@@ -1,0 +1,414 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true && request.auth.token.email == 'timurdavidkhan@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimeString(value) {
+      return value is string && value.size() == 5 && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
+    function isValidLesson(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.dayOfWeek is int &&
+             data.dayOfWeek >= 1 &&
+             data.dayOfWeek <= 7 &&
+             data.orderIndex is int &&
+             data.orderIndex >= 1 &&
+             data.orderIndex <= 15 &&
+             data.subject is string &&
+             data.subject.size() >= 1 &&
+             data.subject.size() <= 80 &&
+             isValidTimeString(data.startTime) &&
+             isValidTimeString(data.endTime) &&
+             data.room is string &&
+             data.room.size() <= 40 &&
+             data.teacher is string &&
+             data.teacher.size() <= 80 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidHomework(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.subject is string &&
+             data.subject.size() >= 1 &&
+             data.subject.size() <= 80 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             data.details is string &&
+             data.details.size() <= 4000 &&
+             data.aiHelp is string &&
+             data.aiHelp.size() <= 12000 &&
+             data.localPhotoPath is string &&
+             data.localPhotoPath.size() <= 500 &&
+             data.sourceType is string &&
+             data.sourceType in ['camera', 'gallery', 'manual'] &&
+             data.targetDayOfWeek is int &&
+             data.targetDayOfWeek >= 0 &&
+             data.targetDayOfWeek <= 7 &&
+             data.completed is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 60 &&
+             data.className is string &&
+             data.className.size() <= 30 &&
+             data.institution is string &&
+             data.institution.size() <= 120 &&
+             data.schoolWebsiteUrl is string &&
+             data.schoolWebsiteUrl.size() <= 300 &&
+             data.points is int &&
+             data.points >= 0 &&
+             data.points <= 1000000 &&
+             data.favoriteStickerId is string &&
+             data.favoriteStickerId.size() <= 40 &&
+             data.unlockedStickers is list &&
+             data.unlockedStickers.size() <= 30 &&
+             (data.unlockedStickers.size() == 0 || data.unlockedStickers[0] is string) &&
+             (!('equippedTitle' in data) || (data.equippedTitle is string && data.equippedTitle.size() <= 50)) &&
+             (!('unlockedTitles' in data) || (data.unlockedTitles is list && data.unlockedTitles.size() <= 20)) &&
+             (!('activeThemeId' in data) || (data.activeThemeId is string && data.activeThemeId.size() <= 40)) &&
+             (!('unlockedThemes' in data) || (data.unlockedThemes is list && data.unlockedThemes.size() <= 15)) &&
+             (!('avatarFrameId' in data) || (data.avatarFrameId is string && data.avatarFrameId.size() <= 40)) &&
+             (!('unlockedFrames' in data) || (data.unlockedFrames is list && data.unlockedFrames.size() <= 15)) &&
+             data.role is string &&
+             data.role in ['student', 'admin'] &&
+             data.blocked is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 60 &&
+             data.className is string &&
+             data.className.size() <= 30 &&
+             data.institution is string &&
+             data.institution.size() <= 120 &&
+             data.points is int &&
+             data.points >= 0 &&
+             data.points <= 1000000 &&
+             data.stickersCount is int &&
+             data.stickersCount >= 0 &&
+             data.stickersCount <= 30 &&
+             data.badgeEmoji is string &&
+             data.badgeEmoji.size() <= 12 &&
+             (!('badgeTitle' in data) || (data.badgeTitle is string && data.badgeTitle.size() <= 50)) &&
+             data.isPublic is bool &&
+             data.isPublic == true &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidTextbook(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.subject is string &&
+             data.subject.size() >= 1 &&
+             data.subject.size() <= 80 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.author is string &&
+             data.author.size() <= 80 &&
+             data.grade is string &&
+             data.grade.size() <= 20 &&
+             data.fileUriOrUrl is string &&
+             data.fileUriOrUrl.size() <= 600 &&
+             data.localPhotoPath is string &&
+             data.localPhotoPath.size() <= 500 &&
+             data.notes is string &&
+             data.notes.size() <= 4000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 60 &&
+             data.message is string &&
+             data.message.size() >= 1 &&
+             data.message.size() <= 1500 &&
+             data.adminReply is string &&
+             data.adminReply.size() <= 1500 &&
+             data.status is string &&
+             data.status in ['open', 'answered', 'closed'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    match /users/{userId}/lessons/{lessonId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(lessonId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(lessonId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'dayOfWeek', 'orderIndex', 'subject',
+                         'startTime', 'endTime', 'room', 'teacher',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'dayOfWeek', 'orderIndex', 'subject',
+                         'startTime', 'endTime', 'room', 'teacher',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLesson(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(lessonId) &&
+                       isValidLesson(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'dayOfWeek', 'orderIndex', 'subject',
+                         'startTime', 'endTime', 'room', 'teacher', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(lessonId);
+    }
+
+    match /users/{userId}/homeworks/{homeworkId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(homeworkId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(homeworkId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'subject', 'title', 'details',
+                         'aiHelp', 'localPhotoPath', 'sourceType',
+                         'targetDayOfWeek', 'completed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'subject', 'title', 'details',
+                         'aiHelp', 'localPhotoPath', 'sourceType',
+                         'targetDayOfWeek', 'completed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidHomework(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(homeworkId) &&
+                       isValidHomework(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'subject', 'title', 'details', 'aiHelp',
+                           'localPhotoPath', 'sourceType', 'targetDayOfWeek',
+                           'completed', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(homeworkId);
+    }
+
+    match /users/{userId}/textbooks/{bookId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(bookId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(bookId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'subject', 'title', 'author', 'grade',
+                         'fileUriOrUrl', 'localPhotoPath', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'subject', 'title', 'author', 'grade',
+                         'fileUriOrUrl', 'localPhotoPath', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTextbook(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(bookId) &&
+                       isValidTextbook(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'subject', 'title', 'author', 'grade',
+                         'fileUriOrUrl', 'localPhotoPath', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(bookId);
+    }
+
+    match /userProfiles/{userId} {
+      allow list: if isAdmin();
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().role == 'student' &&
+                       incoming().blocked == false &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'className', 'institution',
+                         'schoolWebsiteUrl', 'points', 'favoriteStickerId',
+                         'unlockedStickers', 'role', 'blocked', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'className', 'institution',
+                         'schoolWebsiteUrl', 'points', 'favoriteStickerId',
+                         'unlockedStickers', 'equippedTitle', 'unlockedTitles',
+                         'activeThemeId', 'unlockedThemes', 'avatarFrameId', 'unlockedFrames',
+                         'role', 'blocked', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'className', 'institution', 'schoolWebsiteUrl',
+                           'points', 'favoriteStickerId', 'unlockedStickers',
+                           'equippedTitle', 'unlockedTitles',
+                           'activeThemeId', 'unlockedThemes',
+                           'avatarFrameId', 'unlockedFrames',
+                           'role', 'blocked', 'updatedAt'
+                         ])) ||
+                         (isOwner(userId) &&
+                          incoming().role == existing().role &&
+                          incoming().blocked == existing().blocked &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'displayName', 'className', 'institution', 'schoolWebsiteUrl',
+                            'points', 'favoriteStickerId', 'unlockedStickers',
+                            'equippedTitle', 'unlockedTitles',
+                            'activeThemeId', 'unlockedThemes',
+                            'avatarFrameId', 'unlockedFrames',
+                            'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /leaderboard/{userId} {
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+      allow get: if isSignedIn() && isValidId(userId);
+
+      allow create: if (isOwner(userId) || isAdmin()) &&
+                       isValidId(userId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'className', 'institution',
+                         'points', 'stickersCount', 'badgeEmoji', 'isPublic', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'className', 'institution',
+                         'points', 'stickersCount', 'badgeEmoji', 'badgeTitle',
+                         'isPublic', 'updatedAt'
+                       ]) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if (isOwner(userId) || isAdmin()) &&
+                       isValidId(userId) &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'className', 'institution',
+                         'points', 'stickersCount', 'badgeEmoji', 'badgeTitle',
+                         'isPublic', 'updatedAt'
+                       ]);
+
+      allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+    }
+
+    match /supportTickets/{ticketId} {
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow get: if (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid)) && isValidId(ticketId);
+
+      allow create: if isSignedIn() &&
+                       isValidId(ticketId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'open' &&
+                       incoming().adminReply == '' &&
+                       incoming().keys().hasAll([
+                         'userId', 'senderName', 'message', 'adminReply',
+                         'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'senderName', 'message', 'adminReply',
+                         'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSupportTicket(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(ticketId) &&
+                       isValidSupportTicket(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isAdmin() &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'adminReply', 'status', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(ticketId);
+    }
+  }
+}

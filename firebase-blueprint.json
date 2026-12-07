@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "Lesson": {
+      "title": "Lesson",
+      "description": "A scheduled lesson in the student's weekly timetable.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "dayOfWeek": {
+          "type": "integer",
+          "description": "Day of week (1 = Monday .. 7 = Sunday)."
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Lesson number in the day (1..15)."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name (e.g. Алгебра)."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Start time in HH:mm 24-hour format."
+        },
+        "endTime": {
+          "type": "string",
+          "description": "End time in HH:mm 24-hour format."
+        },
+        "room": {
+          "type": "string",
+          "description": "Classroom or location."
+        },
+        "teacher": {
+          "type": "string",
+          "description": "Teacher name or note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "dayOfWeek",
+        "orderIndex",
+        "subject",
+        "startTime",
+        "endTime",
+        "room",
+        "teacher",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HomeworkItem": {
+      "title": "HomeworkItem",
+      "description": "A homework assignment with optional blackboard/gallery photo and AI assistant analysis.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short homework summary shown on widget and cards."
+        },
+        "details": {
+          "type": "string",
+          "description": "Recognized task text or student notes."
+        },
+        "aiHelp": {
+          "type": "string",
+          "description": "Saved AI step-by-step explanation and hints."
+        },
+        "localPhotoPath": {
+          "type": "string",
+          "description": "App-private file path to compressed homework photo."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["camera", "gallery", "manual"],
+          "description": "Origin of the homework entry."
+        },
+        "targetDayOfWeek": {
+          "type": "integer",
+          "description": "Target day of week (0 = unassigned, 1..7 = Monday..Sunday)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the homework is completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "subject",
+        "title",
+        "details",
+        "aiHelp",
+        "localPhotoPath",
+        "sourceType",
+        "targetDayOfWeek",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student registration profile with class, school institution, stickers, customization, and study points.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID." },
+        "displayName": { "type": "string", "description": "Student name." },
+        "className": { "type": "string", "description": "Class/grade label." },
+        "institution": { "type": "string", "description": "School or educational institution name." },
+        "schoolWebsiteUrl": { "type": "string", "description": "Optional school website URL." },
+        "points": { "type": "integer", "description": "Earned study & quest points." },
+        "favoriteStickerId": { "type": "string", "description": "Pinned sticker ID." },
+        "unlockedStickers": { "type": "array", "description": "Bounded list of unlocked sticker IDs." },
+        "equippedTitle": { "type": "string", "description": "Equipped student title." },
+        "unlockedTitles": { "type": "array", "description": "Owned titles." },
+        "activeThemeId": { "type": "string", "description": "Equipped app theme ID." },
+        "unlockedThemes": { "type": "array", "description": "Owned app theme IDs." },
+        "avatarFrameId": { "type": "string", "description": "Equipped profile frame ID." },
+        "unlockedFrames": { "type": "array", "description": "Owned profile frame IDs." },
+        "role": { "type": "string", "enum": ["student", "admin"], "description": "User role." },
+        "blocked": { "type": "boolean", "description": "Moderation lock flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId", "displayName", "className", "institution", "schoolWebsiteUrl",
+        "points", "favoriteStickerId", "unlockedStickers", "role", "blocked",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII student leaderboard record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Student UID." },
+        "displayName": { "type": "string", "description": "Student display name." },
+        "className": { "type": "string", "description": "Class label." },
+        "institution": { "type": "string", "description": "School name." },
+        "points": { "type": "integer", "description": "Total leaderboard points." },
+        "stickersCount": { "type": "integer", "description": "Number of unlocked stickers." },
+        "badgeEmoji": { "type": "string", "description": "Representative sticker badge." },
+        "badgeTitle": { "type": "string", "description": "Equipped student title." },
+        "isPublic": { "type": "boolean", "description": "Always true for public leaderboard visibility." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId", "displayName", "className", "institution", "points",
+        "stickersCount", "badgeEmoji", "isPublic", "updatedAt"
+      ]
+    },
+    "TextbookItem": {
+      "title": "TextbookItem",
+      "description": "Student-added textbook or study material.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "subject": { "type": "string", "description": "School subject." },
+        "title": { "type": "string", "description": "Textbook title." },
+        "author": { "type": "string", "description": "Author or publisher." },
+        "grade": { "type": "string", "description": "Target grade/class." },
+        "fileUriOrUrl": { "type": "string", "description": "Local file URI or external textbook link." },
+        "localPhotoPath": { "type": "string", "description": "Optional cover/page photo path." },
+        "notes": { "type": "string", "description": "Study notes or bookmarks." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId", "subject", "title", "author", "grade",
+        "fileUriOrUrl", "localPhotoPath", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Support chat ticket submitted by a student and answerable by admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Author UID." },
+        "senderName": { "type": "string", "description": "Sender name." },
+        "message": { "type": "string", "description": "User message." },
+        "adminReply": { "type": "string", "description": "Admin response." },
+        "status": { "type": "string", "enum": ["open", "answered", "closed"], "description": "Ticket status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "senderName", "message", "adminReply", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Weekly timetable lessons owned by a user."
+    },
+    "/users/{userId}/homeworks/{homeworkId}": {
+      "schema": { "$ref": "#/entities/HomeworkItem" },
+      "description": "Homework assignments and photo analyses owned by a user."
+    },
+    "/users/{userId}/textbooks/{bookId}": {
+      "schema": { "$ref": "#/entities/TextbookItem" },
+      "description": "Custom textbooks added by a user."
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Registered student profiles."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public student points and stickers leaderboard."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Support chat tickets readable by owner and admin."
+    }
+  }
+}

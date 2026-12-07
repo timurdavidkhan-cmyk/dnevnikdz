@@ -1,0 +1,6 @@
+{
+  "name": "Доска ДЗ",
+  "description": "Расписание уроков, виджет на рабочий стол с текущим и следующим уроком, загрузка фото ДЗ с доски или из галереи и ИИ-помощник для выполнения домашних заданий.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Доска ДЗ</string>
+    <string name="widget_name">Уроки и ДЗ</string>
+    <string name="widget_description">Показывает текущий и следующий урок, а также загруженное домашнее задание.</string>
+    <string name="widget_default_header">Доска ДЗ</string>
+    <string name="widget_status_idle">Расписание</string>
+    <string name="widget_refresh_desc">Обновить виджет</string>
+    <string name="widget_no_lesson">Откройте приложение</string>
+    <string name="widget_tap_to_setup">Добавьте уроки и фото ДЗ</string>
+    <string name="widget_next_empty">Следующий урок не запланирован</string>
+    <string name="widget_hw_empty">ДЗ пока не загружено</string>
+    <string name="widget_btn_photo">Сфоткать ДЗ</string>
+    <string name="theme_title">Доска ДЗ</string>
+</resources>
